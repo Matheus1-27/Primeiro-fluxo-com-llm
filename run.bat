@@ -1,2 +1,1 @@
-@echo off
-py -3 "%~dp0src\main.py"
+python .\src\main.py
