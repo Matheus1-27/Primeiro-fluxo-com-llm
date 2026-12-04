@@ -1,11 +1,14 @@
 import agente
 from os import system
-from exceptions import Tratamento_mensagem, Tratamento_credenciais
+from exceptions import *
 from dotenv import load_dotenv
 import langchain_google_genai 
 
 # carregando variaveis de ambiente no modulo
 load_dotenv()
+
+
+
 
 def main():
 
@@ -21,7 +24,7 @@ def main():
           
                while True:
 
-                    mensagem_usuario = Tratamento_mensagem(input("digite algo ('sair' para sair):\n"))
+                    mensagem_usuario = Tratamento_mensagem(input("digite ou cole aqui o texto que deseja resumir (Digite 'sair' para sair):\n"))
                     print("\n")
                     
 
@@ -53,6 +56,8 @@ def main():
 
 
                          except langchain_google_genai.chat_models.GoogleAPIError as e:
+
+                              
                               if "503" in  str(e):
                                    print("ERRO: SERVIDOR OCUPADO, TENTE NOVAMENTE MAIS TARDE")
                                    print("programa encerrado")

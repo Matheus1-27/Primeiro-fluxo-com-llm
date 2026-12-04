@@ -1,6 +1,8 @@
 from os import getenv
-from agente import meuAgente
+from dotenv import load_dotenv
+import agente
 import langchain_google_genai
+load_dotenv()
 
 
 class Tratamento_mensagem:
@@ -10,19 +12,22 @@ class Tratamento_mensagem:
           self.__mensagem = mensagem
 
 
-     def eVazio(self):
+     def eVazio(self) -> bool:
           return True if len(self.__mensagem) == 0 else False
 
-     def saoApenasNumeros(self):
+     def saoApenasNumeros(self) -> bool:
           return self.__mensagem.isdigit()
 
-     def getMensagem(self):
+     def getMensagem(self) -> str:
           return self.__mensagem
+
+     
 
 
 class Tratamento_credenciais:
 
      def __init__(self):
+          
           # atributo privado
           self.__chaveAPI = getenv("GOOGLE_API_KEY") 
 
@@ -32,14 +37,12 @@ class Tratamento_credenciais:
 
      def chaveApiInvalida(self):
           try:
-               meuAgente("teste")
+               agente.meuAgente("teste")
                return False
                
           except  langchain_google_genai.chat_models.GoogleAuthenticationError as e:
 
                if "401" in str(e):
                     return True
-               
-          
 
 

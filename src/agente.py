@@ -1,6 +1,7 @@
 from langchain.messages import SystemMessage, HumanMessage
-from dotenv import load_dotenv
 from langchain_google_genai import GoogleGenerativeAI
+
+
 
 
 def meuAgente(mensagem : str) -> str:

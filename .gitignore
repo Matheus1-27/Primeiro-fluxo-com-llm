@@ -1,13 +1,13 @@
 .env
 .venv/
-venv/
-env
-tests/
+*.py[cod]
+.tests/
 
 __pycache__/
-*.py[cod]
 .pytest_cache/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+venv/
+env
 notebooks/
