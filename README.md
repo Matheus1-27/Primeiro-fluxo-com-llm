@@ -2,6 +2,23 @@
 
 Projeto de terminal que usa LangChain e o modelo Google Gemini `gemini-3.5-flash-lite` para resumir textos. As dependências e suas versões estão listadas em `tools/requirements.txt`.
 
+## Problema, público e funcionamento
+
+O projeto ajuda pessoas que precisam extrair rapidamente as ideias principais de textos extensos. O público previsto inclui estudantes e pessoas que leem ou revisam documentos longos.
+
+Um LLM é usado porque resumir exige identificar contexto, relações entre ideias e informações relevantes, em vez de apenas cortar ou selecionar trechos por tamanho. O programa recebe o texto no terminal, envia uma instrução de resumo ao Gemini e exibe a resposta em tópicos.
+
+O escopo atual é intencionalmente pequeno: uma conversa por vez, sem histórico, interface gráfica ou persistência de textos. A qualidade e a fidelidade do resumo dependem do modelo; revise informações importantes antes de utilizá-las.
+
+## Evolução por nível
+
+- **Básico (`v1.0.0`)**: agente acessível pelo terminal para receber texto e devolver um resumo.
+- **Intermediário (`v2.0.0`)**: organização da entrega e execução do projeto, incluindo scripts de instalação e inicialização.
+- **Correção (`v2.1.0`)**: ajuste do `run.bat` do nível intermediário; não representa, por si só, uma entrega Avançada.
+- **Avançado**: ainda não comprovado no código versionado. Configurações de geração externas ao código, logs de execução sem conteúdo sensível e teste simulado do agente ainda precisam ser implementados. O arquivo atual fixa o modelo no código e os testes de credenciais chamam o serviço real.
+
+Os tags `v1.0.0`, `v2.0.0` e `v2.1.0` estão no histórico Git local. Eles não demonstram três níveis concluídos: os dois últimos registram o Intermediário e sua correção.
+
 ## 1. Baixe o projeto
 
 Escolha uma das opções abaixo. Nos próximos passos, execute os comandos a partir da pasta principal do projeto, que contém `README.md`, `src/` e `tools/`.
@@ -140,12 +157,81 @@ Para iniciar pelo VS Code, abra `src/main.py` e clique no botão **Run Python Fi
 
 Para outras formas de execução e mais detalhes de uso, consulte [USE.md](USE.md).
 
+## Configuração atual do LLM
+
+O acesso ao Gemini usa `GOOGLE_API_KEY` no `.env`, conforme as instruções acima. O projeto não registra essa chave no Git. O arquivo de exemplo existente chama-se `.env_example`.
+
+No código atual, o nome do modelo (`gemini-3.5-flash-lite`) e os parâmetros de geração não são configuráveis pelo `.env`; é necessário alterar o código para mudá-los. A configuração avançada por arquivo de ambiente ainda é uma limitação, não um recurso entregue.
+
+## Exemplo de entrada e saída
+
+Entrada ilustrativa:
+
+```text
+A biblioteca municipal ampliará o horário a partir de segunda-feira.
+Durante a semana, ficará aberta até as 20h. Aos sábados, funcionará
+das 9h às 13h. A mudança será avaliada após três meses.
+```
+
+Saída ilustrativa (o texto real varia conforme a resposta do modelo):
+
+```text
+- A biblioteca ampliará o horário a partir de segunda-feira.
+- Durante a semana, ficará aberta até as 20h; aos sábados, das 9h às 13h.
+- A mudança será avaliada após três meses.
+```
+
+## Testes
+
+O teste `test_mensagemUsuario` verifica localmente o reconhecimento de entrada vazia, numérica e alfanumérica. Ele não chama o LLM. Uma verificação isolada dos métodos de validação passou no Python 3.13.0; isso não substitui a execução da suíte com pytest.
+
+Os testes estão escritos no formato pytest, mas `pytest` não está listado em `tools/requirements.txt`. Para executar apenas o teste local, instale o pytest e configure o caminho de importação:
+
+Windows PowerShell:
+
+```powershell
+python -m pip install pytest
+$env:PYTHONPATH = "$PWD\src"
+python -m pytest test\exceptions_test.py -k test_mensagemUsuario -v
+```
+
+macOS/Linux:
+
+```bash
+python3 -m pip install pytest
+PYTHONPATH=src python3 -m pytest test/exceptions_test.py -k test_mensagemUsuario -v
+```
+
+**Teste real, não simulado:** `test_credenciais` chama `meuAgente("teste")` para validar a credencial. Isso faz uma solicitação real ao Gemini e exige chave válida, rede e cota disponível. Não foi executado nesta validação documental. Não há atualmente teste do agente com resposta ou erro simulados.
+
+## Logs e privacidade
+
+O programa atual apresenta mensagens no terminal, mas não possui logging estruturado nem grava um histórico de execução. O texto fornecido é enviado ao serviço Gemini; não inclua dados pessoais ou conteúdo confidencial. A validação de credenciais também envia a palavra fixa `teste` ao modelo no início da execução.
+
+## Versões e limitações conhecidas
+
+- Versão declarada para execução: Python 3.12 ou superior. A inspeção local foi feita com Python 3.13.0; uma instalação limpa não foi validada.
+- Bibliotecas principais conforme `tools/requirements.txt`: `langchain==1.5.1`, `langchain-google-genai==4.5.0`, `google-genai==3.5.0` e `python-dotenv==1.2.4`.
+- Requer acesso à internet, chave válida e disponibilidade/cota da API Google.
+- O modelo é fixo no código, e não há parâmetros de geração configuráveis externamente.
+- Uma mensagem composta somente por espaços não é considerada vazia pela validação atual.
+- O teste de credenciais depende de uma chamada real ao Gemini; não há teste simulado para esse fluxo.
+- Não há tratamento geral de falhas de configuração do serviço, persistência de respostas ou validação factual dos resumos.
+- O arquivo de exemplo é `.env_example` (não `.env.example`) e pytest não está incluído no arquivo de dependências.
+
+## Vídeo
+
+Link ainda não disponível.
+
+O [relatório de execução](RELATORIO_EXECUCAO.md) registra decisões, resultados verificados, limitações e itens pendentes de histórico e publicação.
+
 ## Arquivos principais
 
 ```text
 .env_example
 INSTALLGUILDE.md    # Instruções para instalar Python e pip
 README.md
+RELATORIO_EXECUCAO.md
 src/
 tools/
   install.bat       # Instala as dependências no Windows
